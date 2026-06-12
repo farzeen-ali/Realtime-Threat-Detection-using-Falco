@@ -1,0 +1,37 @@
+minikube start --driver=docker --container-runtime=containerd --kubernetes-version=v1.31.0 --cpus=2 --memory=4096
+kubectl delete clusterpolicy require-non-root
+kubectl get clusterpolicy
+helm version
+curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+helm repo add falcosecurity https://falcosecurity.github.io/charts
+helm repo update
+helm search repo falco
+docker pull falcosecurity/falco:latest
+docker pull falcosecurity/falco-driver-loader:latest
+helm install falco falcosecurity/falco -n falco --create-namespace
+kubectl get pods -n falco -w
+kubectl get pods -n falco
+kubectl logs -f -n falco daemonset/falco
+nano attacker.yaml:
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: attacker
+
+spec:
+  containers:
+  - name: attacker
+    image: ubuntu:22.04
+    command:
+      - sleep
+      - "3600"
+
+kubectl apply -f attacker.yaml
+kubectl get pods
+kubectl exec -it attacker -- bash
+cat /etc/shadow
+bash
+apt update
+apt install curl -y
+curl google.com
